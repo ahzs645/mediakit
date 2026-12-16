@@ -315,7 +315,8 @@ export default function App() {
               <button type="button" aria-pressed={isDaily} aria-label="Daily Stories" onClick={() => setPreviewKind('daily')}>{compact ? 'Daily' : 'Daily Stories'}</button>
             </div>
             {isDaily && dailyDay && <select className="daily-date-select" aria-label="Daily Story date" value={dailyDay.day} onChange={event => { setDailyDate(event.target.value); setDailyPage(0); }}>
-              {daily.map(item => <option key={item.day} value={item.day}>{readableDay(item.day, { weekday:'short' })}</option>)}
+              {days.map(day => { const ready = daily.some(item => item.day === day); const label = readableDay(day, { weekday:'short' });
+                return <option key={day} value={day} disabled={!ready}>{ready ? label : `${label} · ${project.skippedDays.includes(day) ? 'hidden from design' : 'no events selected'}`}</option>; })}
             </select>}
           </div>
           <div className="canvas-workspace"><button className="preview-zoom" aria-label="Enlarge preview" title="Enlarge preview" onClick={() => setModal('preview')} disabled={!previewUrl}><ZoomIn size={17}/></button><div className={`artboard ${rendering ? 'is-rendering' : ''}`} style={{ '--artboard-ratio': dims.width/dims.height } as CSSProperties}>{previewUrl && previewPage ? <img src={previewUrl} alt={`${previewTitle} preview, slide ${currentPage+1} of ${previewPages?.length || 1}`} className="schedule-image"/> : <div className="preview-loading">{rendering && <LoaderCircle size={26} className="spinning"/>}<span>{rendering ? 'Preparing your design' : isDaily && !previewError ? 'Select events to create Daily Stories' : 'Preview unavailable'}</span></div>}</div>{previewError && <div className="preview-error" role="alert">{previewError}</div>}

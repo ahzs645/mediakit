@@ -68,7 +68,9 @@ test('previews both outputs and downloads dated Story sets alongside the weekly 
   await expect(page.locator('.slide-position')).toContainText('Event · Slide 2 / 3');
   await expect.poll(() => page.locator('.schedule-image').evaluate((img: HTMLImageElement) => fetch(img.src).then(r => r.text()))).toContain('Community Repair Café');
   const dates = page.getByLabel('Daily Story date');
-  await expect(dates.locator('option')).toHaveCount(2);
+  await expect(dates.locator('option')).toHaveCount(5);
+  await expect(dates.locator('option:not([disabled])')).toHaveCount(2);
+  await expect(dates.locator('option[value="2026-10-20"]')).toContainText('no events selected');
   await dates.selectOption('2026-10-21');
   await expect(page.locator('.slide-position')).toContainText('Cover · Slide 1 / 2');
   await page.getByRole('button', { name: 'Export your design', exact: true }).click();
